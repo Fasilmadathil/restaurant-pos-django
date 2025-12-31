@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load auth_extras %}
+
+{% block content %}
+<h2 class="mb-4">Live Table Status</h2>
+
+<div class="row g-4">
+
+  {% for table in tables %}
+  <div class="col-md-3">
+
+    <div class="card card-table text-center
+    {% if table.status.code == 'AVAILABLE' %}
+        table-available
+    {% elif table.status.code == 'OCCUPIED' %}
+        table-occupied
+    {% elif table.status.code == 'BILL_REQUESTED' %}
+        table-bill-requested
+    {% elif table.status.code == 'CLOSED' %}
+        table-closed
+    {% elif table.status.code == 'BILLED' %}
+        table-billed
+    {% endif %}
+">
+      <div class="card-body d-flex flex-column justify-content-between">
+
+        <div>
+          <h4 class="card-title">Table {{ table.number }}</h4>
+          <p class="fw-semibold">{{ table.status.label }}</p>
+          <p class="fw-semibold">Current Order Status: {{ table.active_order_status }}</p>
+          <p class="fw-semibold">Capacity {{ table.capacity}}</p>
+        </div>
+
+        <div class="mt-3">
+
+          {# ===== ORDER / BILL ACTIONS ===== #}
+
+          {% if user|has_group:"Waiter" or user|has_group:"Manager" or user.is_superuser %}
+          {% if table.status.code == "AVAILABLE" %}
+          <a href="{% url 'create_order' table.id %}" class="btn btn-primary btn-sm mb-1">
+            Order
+          </a>
+          {% elif table.status.code == "OCCUPIED" %}
+          <a href="{% url 'create_order' table.id %}" class="btn btn-primary btn-sm mb-1">
+            Update Order
+          </a>
+          {% endif %}
+
+          {% if table.status.code == "OCCUPIED" %}
+          <a href="{% url 'request_bill' table.id %}" class="btn btn-warning btn-sm mb-1">
+            Request Bill
+          </a>
+          {% endif %}
+          {% endif %}
+
+          {% if user|has_group:"Cashier" or user|has_group:"Manager" or user.is_superuser %}
+
+          {% if table.status.code == "BILL_REQUESTED" %}
+          <button class="btn btn-success btn-sm mb-1" data-bs-toggle="modal" data-bs-target="#billModal{{ table.id }}">
+            Generate Bill
+          </button>
+          {% elif table.status.code == "BILLED" and table.latest_bill %}
+          <a href="{% url 'pay_bill' table.latest_bill.id %}" class="btn btn-outline-primary btn-sm mb-1">
+            View Bill
+          </a>
+          {% endif %}
+
+          {% endif %}
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <div class="modal fade" id="billModal{{ table.id }}" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">
+            Generate Bill – Table {{ table.number }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          Are you sure you want to generate the bill and close this table?
+        </div>
+
+        <div class="modal-footer">
+
+          <form method="post" action="{% url 'generate_bill' table.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-warning">
+              Yes, Generate Bill
+            </button>
+          </form>
+
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  {% endfor %}
+
+</div>
+{% endblock %}

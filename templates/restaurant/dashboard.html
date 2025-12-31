@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Table Dashboard</h2>
+    <span class="badge bg-secondary" id="last-updated">Live</span>
+</div>
+
+<!-- HTMX Polling every 5s to refresh the grid -->
+<div class="row g-4" hx-get="{% url 'dashboard' %}" hx-select=".row.g-4" hx-trigger="every 5s" hx-swap="outerHTML">
+    {% for table in tables %}
+    <div class="col-md-3">
+        <div class="card h-100 text-center table-card status-{{ table.status }}">
+            <div class="card-body">
+                <h5 class="card-title">Table {{ table.number }}</h5>
+                <p class="card-text">{{ table.get_status_display }}</p>
+                <p class="small">Capacity: {{ table.capacity }}</p>
+                
+                {% if table.status == 'AVAILABLE' %}
+                    <a href="{% url 'create_order' table.id %}" class="btn btn-sm btn-success stretched-link">New Order</a>
+                {% elif table.status == 'OCCUPIED' %}
+                    {% with order=table.orders.last %}
+                        {% if order %}
+                             <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-primary stretched-link">Manage Order</a>
+                        {% endif %}
+                    {% endwith %}
+                {% elif table.status == 'BILL_REQUESTED' %}
+                    {% with order=table.orders.last %}
+                        {% if order and order.bill %}
+                            <a href="{% url 'bill_detail' order.bill.id %}" class="btn btn-sm btn-warning stretched-link">View Bill</a>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

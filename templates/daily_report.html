@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Daily Report - {{ today|date:"F d, Y" }}</h2>
+
+<div class="row mb-4 mt-3">
+    <div class="col-md-6">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Total Revenue</div>
+            <div class="card-body">
+                <h2 class="card-title">${{ total_revenue }}</h2>
+                <p class="card-text">Total earnings from {{ total_bills }} bills today.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Total Bills</div>
+            <div class="card-body">
+                <h2 class="card-title">{{ total_bills }}</h2>
+                <p class="card-text">Number of tables served and paid.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Top Selling Items</h3>
+{% if top_items %}
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Item Name</th>
+                <th>Quantity Sold</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in top_items %}
+            <tr>
+                <td>{{ item.item__name }}</td>
+                <td>{{ item.total_qty }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No sales data for today yet.</p>
+{% endif %}
+
+{% endblock %}

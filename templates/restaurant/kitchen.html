@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Kitchen Dashboard</h2>
+<div class="row g-4" hx-get="{% url 'kitchen_dashboard' %}" hx-select=".row.g-4" hx-trigger="every 10s"
+    hx-swap="outerHTML">
+    {% for order in orders %}
+    <div class="col-md-3">
+        <div class="card h-100 border-primary">
+            <div class="card-header bg-primary text-white d-flex justify-content-between">
+                <span>Table {{ order.table.number }}</span>
+                <span class="badge bg-light text-dark">{{ order.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    {% for item in order.items.all %}
+                    <li class="border-bottom py-1">
+                        <strong>{{ item.quantity }}x</strong> {{ item.menu_item.name }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="text-muted small mt-2">Ordered: {{ order.created_at|date:"H:i" }}</p>
+            </div>
+            <div class="card-footer">
+                {% if order.status == 'PLACED' %}
+                <a href="{% url 'update_order_status' order.id 'IN_KITCHEN' %}"
+                    class="btn btn-warning btn-sm w-100">Start Cooking</a>
+                {% elif order.status == 'IN_KITCHEN' %}
+                <a href="{% url 'update_order_status' order.id 'SERVED' %}" class="btn btn-success btn-sm w-100">Market
+                    Served</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">No active orders</div>
+    {% endfor %}
+</div>
+{% endblock %}

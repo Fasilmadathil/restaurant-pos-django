@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h3>Final Bill #{{ bill.id }}</h3>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title text-center">Table {{ bill.order.table.number }}</h5>
+                <hr>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in bill.order.items.all %}
+                        <tr>
+                            <td>{{ item.menu_item.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="text-end">${{ item.total_price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <!-- Subtotal row removed to avoid template complexity -->
+                        <tr>
+                            <td colspan="2" class="text-end">Tax (5%):</td>
+                            <td class="text-end">${{ bill.tax_amount }}</td>
+                        </tr>
+                        <tr class="fw-bold fs-5">
+                            <td colspan="2" class="text-end">Total:</td>
+                            <td class="text-end">${{ bill.total_amount }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="alert alert-info text-center">
+                    Status: <strong>{{ bill.get_status_display }}</strong>
+                </div>
+
+                {% if bill.status == 'PENDING' %}
+                <div class="d-grid gap-2">
+                    <a href="{% url 'pay_bill' bill.id %}" class="btn btn-success btn-lg">Mark as Paid</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

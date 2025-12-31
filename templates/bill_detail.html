@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 500px;">
+    <div class="card-header bg-info text-white">
+        <h3>Bill #{{ bill.id }} - Table {{ bill.table.number }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Status:</strong> {{ bill.get_status_display }}</p>
+        <p><strong>Date:</strong> {{ bill.created_at }}</p>
+
+        <h4 class="mt-4">Items</h4>
+        <ul class="list-group mb-3">
+            {% for order in bill.orders.all %}
+            {% for item in order.items.all %}
+            <li class="list-group-item d-flex justify-content-between lh-sm">
+                <div>
+                    <h6 class="my-0">{{ item.item.name }} (x{{ item.quantity }})</h6>
+                </div>
+                <span class="text-muted">${{ item.total_price }}</span>
+            </li>
+            {% endfor %}
+            {% endfor %}
+        </ul>
+
+        <div class="d-flex justify-content-between">
+            <span>Subtotal</span>
+            <strong>${{ bill.total_amount }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+            <span>Tax ({{ tax_percentage }}%)</span>
+            <strong>${{ bill.tax_amount }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mt-2">
+            <span class="h5">Total</span>
+            <strong class="h5">${{ bill.grand_total }}</strong>
+        </div>
+
+        <hr>
+
+        {% if bill.status == 'PENDING' %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success w-100 btn-lg">Mark as Paid</button>
+        </form>
+        {% else %}
+        <div class="alert alert-success">This bill has been paid.</div>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary w-100">Back to Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

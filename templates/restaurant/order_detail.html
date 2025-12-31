@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Order Info & Current Items -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                Order #{{ order.id }} - Table {{ order.table.number }}
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for item in order_items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ item.quantity }}x {{ item.menu_item.name }}
+                        <span>${{ item.total_price }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="mt-3 text-end fw-bold">
+                    Total: ${{ current_total }}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'generate_bill' order.id %}" class="btn btn-warning w-100">Generate Bill</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Selection -->
+    <div class="col-md-8">
+        <h3>Menu</h3>
+        <div class="accordion" id="menuAccordion">
+            {% for category in categories %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#cat{{ category.id }}">
+                        {{ category.name }}
+                    </button>
+                </h2>
+                <div id="cat{{ category.id }}" class="accordion-collapse collapse" data-bs-parent="#menuAccordion">
+                    <div class="accordion-body">
+                        <div class="row">
+                            {% for item in category.menuitem_set.all %}
+                            {% if item.is_available %}
+                            <div class="col-md-6 mb-2">
+                                <div class="card">
+                                    <div class="card-body d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ item.name }}</strong><br>
+                                            ${{ item.price }}
+                                        </div>
+                                        <form action="{% url 'add_item' order.id %}" method="post" class="d-flex">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="menu_item" value="{{ item.id }}">
+                                            <input type="number" name="quantity" value="1" min="1"
+                                                class="form-control form-control-sm me-2" style="width: 60px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
